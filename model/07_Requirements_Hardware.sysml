@@ -3,6 +3,10 @@ package LRD_Requirements_Hardware {
      * Requirements for the 1:10 tabletop rover, rewritten to INCOSE rules. REQ-H1 to H10 keep
      * the spec's IDs, with decimal suffixes where a requirement was split. REQ-H11 (the spec's
      * required caveat) and REQ-H12 (charging safety, proposed) were assigned in this model.
+     * Re-scoped 2026-12-11 (lunar-road-sim decision D-14): the rover will be a mobility test
+     * rig that measures the road-surface ratios the simulation assumes, not a replay of the
+     * results. Deferred: it is not built, and these elements are unchanged until the rig is
+     * specified.
      */
 
     private import ScalarValues::*;

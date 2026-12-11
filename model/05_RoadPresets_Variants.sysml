@@ -3,7 +3,9 @@ package LRD_Variants {
      * Variability: the road presets and awake-load presets the viewer can choose.
      * All road values are assumed placeholders until test data or a source exists.
      * Trip times assume a straight 1.5 km route with no detours or waiting.
-     * The stored run set is 3 no-road plus 9 road runs per scenario, 24 in total.
+     * Road types (change request #8) sit beside the spec's benefit presets: their construction
+     * methods are sourced, but how a rover drives on them is assumed.
+     * The stored run set is 3 no-road plus 18 road runs per scenario, 42 in total.
      */
 
     private import ScalarValues::*;
@@ -55,11 +57,43 @@ package LRD_Variants {
         attribute :>> tripTimeStraight1500m default 13 [h];   // derived
     }
 
+    // Road types: construction sourced, mobility values assumed (lunar-road-sim base.yaml)
+
+    part compactedRegolith : RoadPreset {
+        doc /* Regolith graded and compacted in place; loose dust remains on the surface. */
+        attribute :>> speedMadeGoodFlat default 1.6 [cm/s];
+        attribute :>> slipMultiplier default 0.6;
+        attribute :>> rollingResistance default 0.12;
+        attribute :>> maxWaypointSpacing default 8 [m];
+        attribute :>> tripTimeStraight1500m default 26 [h];   // derived
+    }
+
+    part stabilisedRegolith : RoadPreset {
+        doc /* Regolith mixed with a binder and laid by a paver (Michigan Tech and SpaceFactory tests). */
+        attribute :>> speedMadeGoodFlat default 2.4 [cm/s];
+        attribute :>> slipMultiplier default 0.4;
+        attribute :>> rollingResistance default 0.08;
+        attribute :>> maxWaypointSpacing default 12 [m];
+        attribute :>> tripTimeStraight1500m default 17 [h];   // derived
+    }
+
+    part laserMeltedPavers : RoadPreset {
+        doc /* Regolith melted into interlocking glassy tiles (ESA PAVER study). */
+        attribute :>> speedMadeGoodFlat default 4.0 [cm/s];
+        attribute :>> slipMultiplier default 0.2;
+        attribute :>> rollingResistance default 0.04;
+        attribute :>> maxWaypointSpacing default 16 [m];
+        attribute :>> tripTimeStraight1500m default 10 [h];   // derived
+    }
+
     variation part def RoadPresetChoices :> RoadPreset {
         variant noRoad;
         variant halfBenefit;
         variant expectedBenefit;
         variant highBenefit;
+        variant compactedRegolith;
+        variant stabilisedRegolith;
+        variant laserMeltedPavers;
     }
 
     variation attribute def AwakeLoadChoices :> PowerValue {

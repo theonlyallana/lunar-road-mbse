@@ -78,6 +78,7 @@ package LRD_Structure {
         attribute stateOfCharge : Real;
         attribute mode : String;
         attribute commandStatus : String;
+        attribute commandId : String;     // the IF-04 command this status refers to
     }
 
     item def RunRecord {
