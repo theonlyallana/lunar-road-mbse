@@ -60,11 +60,13 @@ package LRD_Verification {
     }
 
     verification def 'CK-2 LimitsRespected' {
-        doc /* Pass: No route enters a cell above 15° or drives without Earth in view. */
+        doc /* Pass: No route enters a cell above 15°, or a coarse cell with over half its 5 m
+             * pixels above 15°, or drives without Earth in view. */
         @VerificationMethod { kind = (test, analyze); }
         subject sim : LunarRoadDemoSystem;
         objective {
             verify slopeLimit;
+            verify steepSpots;
             verify earthLimit;
             verify earthBeforeWaypoint;
         }
@@ -87,8 +89,8 @@ package LRD_Verification {
 
     verification def 'CK-4 ShadowsBelievable' {
         doc /* Pass: Shadows come from terrain, the shadow calculation uses the wider terrain map,
-             * and at least 80% (TBR) of shadow-edge speeds fall within the published 0.1 to 1.8
-             * cm/s. */
+             * and at least 80% (TBR) of shadow-edge speeds within 200 m of the routes, from at
+             * least 20 samples (TBR), fall within the published 0.1 to 1.8 cm/s. */
         @VerificationMethod { kind = analyze; }
         subject sim : LunarRoadDemoSystem;
         objective {

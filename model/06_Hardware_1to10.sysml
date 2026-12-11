@@ -5,6 +5,10 @@ package LRD_Hardware {
      * Sources: "Lunar Road Demo: 1:10 VIPER-Look Rover Hardware Design" and
      * "VIPER Electrical Architecture Reconstruction".
      * The model borrows VIPER block names only; it reproduces none of VIPER's design.
+     * Re-scoped 2026-12-11 (lunar-road-sim decision D-14): the rover will be a mobility test
+     * rig that measures the road-surface ratios the simulation assumes, not a replay of the
+     * results. Deferred: it is not built, and these elements are unchanged until the rig is
+     * specified.
      */
 
     private import ScalarValues::*;

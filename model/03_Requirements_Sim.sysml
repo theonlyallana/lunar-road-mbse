@@ -131,10 +131,11 @@ package LRD_Requirements_Sim {
 
     requirement <'REQ-MVP9'> precomputedRunSet : SimRequirement {
         doc /* The system shall precompute and store a run for every viewer control combination: 3
-             * no-road and 9 road runs per scenario, 24 in total. */
-        @Rationale { text = "The viewer can then change controls without replanning, in any product form."; }
-        @SpecSource { reference = "MVP spec, Demo scenarios (run set)"; basis = "Reworded from the run set statement"; }
-        require constraint { sim.display.storedRuns == 24 }
+             * no-road and 18 road runs per scenario (3 benefit presets and 3 road types, each at 3
+             * awake loads), 42 in total. */
+        @Rationale { text = "The viewer can then change controls without replanning, in any product form. The spec's 24 runs grew to 42 when road types were added (change request #8, accepted 2026-11-22)."; }
+        @SpecSource { reference = "MVP spec, Demo scenarios (run set); simulation change request #8"; basis = "Reworded from the run set statement; extended by change request #8"; }
+        require constraint { sim.display.storedRuns == 42 }
     }
 
     requirement <'REQ-MVP10'> displayIndependence : SimRequirement {
@@ -175,9 +176,10 @@ package LRD_Requirements_Sim {
     }
 
     requirement <'REQ-MVP14'> shadowCredibility : SimRequirement {
-        doc /* At least 80% of the shadow-edge speeds sampled along both runs' routes during the
-             * scenario shall fall within the published 0.1 to 1.8 cm/s. */
-        @Rationale { text = "Sets a pass threshold for the spec's 'most shadow-edge speeds'."; }
+        doc /* At least 80% of the shadow-edge speeds sampled within 200 m of both runs' routes
+             * during the scenario, from at least 20 samples, shall fall within the published 0.1 to
+             * 1.8 cm/s. */
+        @Rationale { text = "Sets a pass threshold for the spec's 'most shadow-edge speeds'. Route cells alone gave too few samples on the frozen patch, where the R2 shadow grazes the route; the 200 m corridor was accepted under simulation change request #3 (2026-11-22). The 20-sample minimum is proposed."; }
         @SpecSource { reference = "MVP spec, MVP checks (CK-4)"; basis = "New"; }
         @StatusInfo { status = StatusKind::tbr; }
     }
@@ -219,9 +221,10 @@ package LRD_Requirements_Sim {
     }
 
     requirement <'REQ-IF05'> statusInterface : SimRequirement {
-        doc /* The rover shall send each status, with time, x, y, heading, state of charge, mode and
-             * command status, as a JSON message to the planner through the command delay. */
-        @Rationale { text = "The planner only knows the rover state that reaches it through the delay. The format is a proposed default."; }
+        doc /* The rover shall send each status, with time, x, y, heading, state of charge, mode,
+             * command status and the id of the command it refers to, as a JSON message to the
+             * planner through the command delay. */
+        @Rationale { text = "The planner only knows the rover state that reaches it through the delay. The format is a proposed default. The command id was added in the simulation on 2026-11-22: inferring it from position failed on a route that doubles back."; }
         @SpecSource { reference = "MVP spec, Interfaces (IF-05)"; basis = "New, from the IF-05 row"; }
         @StatusInfo { status = StatusKind::tbr; }
     }
@@ -266,6 +269,13 @@ package LRD_Requirements_Sim {
         @Rationale { text = "VIPER's published slope limit (sources B and C)."; }
         @SpecSource { reference = "MVP spec, Simulation models 1"; basis = "Spec"; }
         require constraint { sim.planner.maxPlannedSlope <= 15 ['°'] }
+    }
+
+    requirement <'REQ-M2.1'> steepSpots : SimRequirement {
+        doc /* The planner shall block a planning cell coarser than the 5 m terrain when over half
+             * of its 5 m pixels exceed the 15° slope limit. */
+        @Rationale { text = "A coarse cell's mean slope can hide steep spots. The over-half rule was agreed on 2026-11-22; a 30% rule left no route on the R2 patch."; }
+        @SpecSource { reference = "Simulation change request #9 (road siting)"; basis = "New, from change request #9"; }
     }
 
     requirement <'REQ-M3.1'> headingOffsetLimit : SimRequirement {
@@ -480,6 +490,7 @@ package LRD_Requirements_Sim {
         require offRoadMobility;
         require roadMobility;
         require slopeLimit;
+        require steepSpots;
         require headingOffsetLimit;
         require sunlitHeading;
         require shadowHeading;
